@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netbox-history"
+version = "0.1.0"
+description = "Search NetBox changelog snapshots by field value, including deleted objects"
+authors = [
+    {name = "Avery Abbott", email = "Avery.Abbott@veteransunited.com"},
+]
+readme = "README.md"
+requires-python = ">=3.12"
+
+[project.entry-points."netbox.plugins"]
+netbox_history = "netbox_history"
+
+[tool.setuptools.packages.find]
+include = ["netbox_history*"]
+
+[tool.setuptools.package-data]
+netbox_history = ["templates/**/*.html"]
