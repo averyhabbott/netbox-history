@@ -14,7 +14,8 @@ search-and-display layer over `core.ObjectChange`.
 
 ## Requirements
 
-- NetBox >= 4.5.0
+- NetBox >= 4.5.0 (tested through the 4.6.x line)
+- Python >= 3.12
 
 ## Installation
 
@@ -64,3 +65,8 @@ Edit [`netbox_history/registry.py`](netbox_history/registry.py) and add an entry
 to `SEARCHABLE_FIELDS`, keyed by `"<app_label>.<model_name>"`. Include only
 simple string/choice fields that appear as direct keys in the JSON snapshot
 (foreign-key fields serialize as integer IDs and are not useful to search).
+
+## License
+
+This project is licensed under the GNU General Public License v3.0 or later
+(GPL-3.0-or-later). See the [LICENSE](LICENSE) file for the full text.

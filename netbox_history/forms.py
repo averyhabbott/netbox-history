@@ -3,6 +3,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
 
 from utilities.forms.fields import ContentTypeChoiceField
+from utilities.forms.utils import get_field_value
+from utilities.forms.widgets import HTMXSelect
 
 from .registry import SEARCHABLE_FIELDS, get_field_names
 
@@ -10,6 +12,9 @@ MATCH_MODE_CHOICES = [
     ('contains', 'Contains'),
     ('exact', 'Exact'),
 ]
+
+# Placeholder shown in the Field dropdown until an object type is selected.
+FIELD_PLACEHOLDER = [('', '--- Select an object type first ---')]
 
 
 def _searchable_content_types_q():
@@ -21,26 +26,21 @@ def _searchable_content_types_q():
     return q
 
 
-def _all_field_choices():
-    """Union of every (name, label) across the registry, de-duplicated by name."""
-    seen = {}
-    for fields in SEARCHABLE_FIELDS.values():
-        for field in fields:
-            seen.setdefault(field['name'], field['label'])
-    return [(name, label) for name, label in seen.items()]
-
-
 class HistorySearchForm(forms.Form):
     object_type = ContentTypeChoiceField(
         label='Object Type',
         queryset=ContentType.objects.filter(_searchable_content_types_q()),
+        # Re-render the form when the type changes so `field` repopulates.
+        widget=HTMXSelect(),
     )
     field = forms.ChoiceField(
         label='Field',
-        choices=_all_field_choices,
+        # Choices are populated in __init__ based on the selected object_type.
+        choices=FIELD_PLACEHOLDER,
     )
     value = forms.CharField(
         label='Value',
+        help_text='Case-insensitive substring match unless "Exact" is selected.',
     )
     match_mode = forms.ChoiceField(
         label='Match Mode',
@@ -60,18 +60,20 @@ class HistorySearchForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Narrow the field choices to the selected object type, when one is bound.
-        registry_key = self._bound_registry_key()
+        # Narrow the field choices to the selected object type. This runs on
+        # the HTMX re-render (object_type submitted as `initial`) and on a real
+        # bound submission, so the Field dropdown always matches the type.
+        registry_key = self._selected_registry_key()
         if registry_key:
             self.fields['field'].choices = [
                 (f['name'], f['label']) for f in SEARCHABLE_FIELDS[registry_key]
             ]
+        else:
+            self.fields['field'].choices = FIELD_PLACEHOLDER
 
-    def _bound_registry_key(self):
-        """Resolve the submitted object_type to a registry key, if valid."""
-        if not self.is_bound:
-            return None
-        ct_id = self.data.get('object_type')
+    def _selected_registry_key(self):
+        """Resolve the currently selected object_type to a registry key, if valid."""
+        ct_id = get_field_value(self, 'object_type')
         if not ct_id:
             return None
         try:
@@ -91,4 +93,10 @@ class HistorySearchForm(forms.Form):
                 self.add_error('object_type', 'This object type is not searchable.')
             elif field not in get_field_names(key):
                 self.add_error('field', 'This field is not searchable for the selected object type.')
+
+        date_after = cleaned.get('date_after')
+        date_before = cleaned.get('date_before')
+        if date_after and date_before and date_after > date_before:
+            self.add_error('date_before', '"Changed Before" must be on or after "Changed After".')
+
         return cleaned

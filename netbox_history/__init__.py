@@ -11,9 +11,10 @@ class NetBoxHistoryConfig(PluginConfig):
     description = 'Search changelog snapshots by field value, including deleted objects'
     version = __version__
     author = 'Avery Abbott'
-    author_email = 'Avery.Abbott@veteransunited.com'
+    author_email = 'averyhabbott@yahoo.com'
     base_url = 'history'
     min_version = '4.5.0'
+    max_version = '4.6.99'
 
 
 config = NetBoxHistoryConfig

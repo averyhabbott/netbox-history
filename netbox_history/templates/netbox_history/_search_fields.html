@@ -1,0 +1,11 @@
+{% load form_helpers %}
+{# Form fields only. The parent template wraps these in #form_fields, which is #}
+{# the HTMX swap target when the object type changes. #}
+{% render_field form.object_type %}
+{% render_field form.field %}
+{% render_field form.value %}
+{% render_field form.match_mode %}
+<div class="row">
+  <div class="col-md-6">{% render_field form.date_after %}</div>
+  <div class="col-md-6">{% render_field form.date_before %}</div>
+</div>
