@@ -5,6 +5,7 @@ items = (
         link='plugins:netbox_history:search',
         link_text='History Search',
         auth_required=True,
+        permissions=['core.view_objectchange'],
     ),
 )
 

@@ -10,12 +10,17 @@ from django.db.models import Q
 from core.models import ObjectChange
 
 
-def search_changelog(content_type, field, value, match_mode='contains',
+def search_changelog(user, content_type, field, value, match_mode='contains',
                      date_after=None, date_before=None):
     """
     Search ``ObjectChange`` snapshots for ``value`` in ``field``.
 
+    Results are restricted to changelog records ``user`` is permitted to view
+    (``core.view_objectchange``); a user without that permission gets an empty
+    queryset. This matches how stock NetBox gates all changelog access.
+
     Args:
+        user: The requesting ``User``; used to restrict the queryset.
         content_type: A ``ContentType`` instance identifying the changed object
             type to restrict the search to.
         field: The snapshot JSON key to search (e.g. ``"dns_name"``).
@@ -33,7 +38,7 @@ def search_changelog(content_type, field, value, match_mode='contains',
     pre_filter = {f'prechange_data__{field}__{lookup}': value}
     post_filter = {f'postchange_data__{field}__{lookup}': value}
 
-    qs = ObjectChange.objects.filter(
+    qs = ObjectChange.objects.restrict(user, 'view').filter(
         changed_object_type=content_type
     ).filter(
         Q(**pre_filter) | Q(**post_filter)

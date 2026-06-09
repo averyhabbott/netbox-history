@@ -2,7 +2,7 @@ from netbox.plugins import PluginConfig
 
 from .registry import SEARCHABLE_FIELDS  # noqa: F401  (re-exported for convenience)
 
-__version__ = '0.1.0'
+__version__ = '0.1.1'
 
 
 class NetBoxHistoryConfig(PluginConfig):
